@@ -1,0 +1,40 @@
+// Prisma schema - Events MicroService (SQLite)
+// Reemplaza al antiguo products-ms: ahora el catálogo son EVENTOS
+// y lo que se vende son BOLETOS para esos eventos.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Event {
+  id          Int      @id @default(autoincrement())
+  title       String   @unique
+  description String
+  // CONCIERTO | TEATRO | DEPORTES | CONFERENCIA | FESTIVAL | OTRO
+  category    String   @default("OTRO")
+  venue       String
+  city        String
+  date        DateTime
+  // Precio por boleto (MXN)
+  price       Float
+  // Boletos totales y boletos vendidos (solo cuentan órdenes PAGADAS)
+  capacity    Int
+  ticketsSold Int      @default(0)
+  imageUrl    String?
+
+  // Soft delete
+  available Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([available])
+  @@index([category])
+  @@index([date])
+}
